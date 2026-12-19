@@ -6,9 +6,15 @@ on:
 jobs:
   build:
     runs-on: ubuntu-latest
+
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
 
       - name: Setup Java
         uses: actions/setup-java@v5
@@ -16,18 +22,15 @@ jobs:
           distribution: temurin
           java-version: '17'
 
-      - name: Setup Android
-        uses: android-actions/setup-android@v3
+      - name: Install dependencies
+        run: npm install
 
-      - name: Check project
+      - name: Create Android project
         run: |
-          ls -la
-          test -f package.json || exit 1
-          test -d android || exit 1
+          npx cap add android
 
-      - name: Install and build
+      - name: Build APK
         run: |
-          npm install
           npx cap sync android
           cd android
           chmod +x gradlew
